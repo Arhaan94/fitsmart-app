@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitSmart Pro - AI Fitness Coach</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    html, body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .app-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 50px rgba(0,0,0,0.3);
+      position: relative;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    .language-select {
+      padding: 0.5rem 0.8rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1rem;
+      background: white;
+      padding-bottom: 80px;
+    }
+    
+    .content::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .content::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    
+    .content::-webkit-scrollbar-thumb {
+      background: #667eea;
+      border-radius: 3px;
+    }
+    
+    .page {
+      display: none;
+    }
+    
+    .page.active {
+      display: block;
+    }
+    
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #667eea;
+    }
+    
+    .input-group {
+      margin-bottom: 1.25rem;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.6rem;
+    }
+    
+    input[type="number"], input[type="time"], select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      color: #333;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    
+    input[type="number"]:focus, input[type="time"]:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+      padding: 0.75rem 1.2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.3s;
+      margin-top: 0.5rem;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+      border: 2px solid #e0e0e0;
+      transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .exercise-card, .food-card, .meal-reminder {
+      background: linear-gradient(135deg, #f5f7ff 0%, #ede7f6 100%);
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+    }
+    
+    .exercise-card:hover, .food-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+      transform: translateY(-2px);
+    }
+    
+    .exercise-name, .food-name {
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.5rem;
+      font-size: 15px;
+    }
+    
+    .exercise-detail, .food-detail {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 0.4rem;
+      line-height: 1.5;
+    }
+    
+    .timer-display {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #667eea;
+      margin: 0.75rem 0;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .timer-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 0.75rem;
+    }
+    
+    .timer-btn {
+      flex: 1;
+      padding: 0.6rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .timer-btn:hover {
+      background: #764ba2;
+    }
+    
+    .timer-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .day-plan {
+      background: linear-gradient(135deg, #f5f7ff 0%, #ede7f6 100%);
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .day-title {
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    
+    .meal-list {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.8;
+    }
+    
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: white;
+      border-top: 2px solid #e0e0e0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      padding: 0.5rem 1rem;
+      color: #999;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    
+    .nav-btn:hover, .nav-btn.active {
+      color: #667eea;
+      transform: scale(1.1);
+    }
+    
+    .nav-icon {
+      font-size: 24px;
+    }
+    
+    /* Floating AI Ball */
+    .ai-ball {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+      animation: float 3s ease-in-out infinite;
+      z-index: 100;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .ai-ball:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.7);
+    }
+    
+    .motivation-popup {
+      position: fixed;
+      bottom: 160px;
+      right: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1rem;
+      border-radius: 12px;
+      max-width: 200px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+      animation: slideIn 0.3s ease;
+      z-index: 99;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Chat Page Styles */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0;
+      margin-bottom: 1rem;
+    }
+    
+    .message {
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      max-width: 90%;
+      word-wrap: break-word;
+      animation: slideIn 0.3s ease;
+    }
+    
+    .user-message {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      align-self: flex-end;
+      margin-right: 0;
+      margin-left: auto;
+    }
+    
+    .ai-message {
+      background: white;
+      color: #333;
+      border: 2px solid #e0e0e0;
+      border-left: 4px solid #667eea;
+      align-self: flex-start;
+    }
+    
+    .chat-input-group {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .chat-input-group input {
+      flex: 1;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    
+    .chat-input-group .btn {
+      width: auto;
+      margin: 0;
+      padding: 0.75rem 1.2rem;
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: #667eea;
+      border-radius: 50%;
+      margin: 0 2px;
+      animation: blink 1.4s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 20%, 50%, 80%, 100% { opacity: 1; }
+      40% { opacity: 0.3; }
+      60% { opacity: 0.6; }
+    }
+
+    .alarm-set {
+      background: #4caf50;
+      color: white;
+      padding: 0.5rem;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <h1>💪 FitSmart Pro</h1>
+    <select class="language-select" id="langSelect" onchange="changeLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="hi">हिंदी</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+
+  <div class="content">
+    
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+      <div class="section-title">👤 Your Profile</div>
+      
+      <div class="input-group">
+        <label id="lbl-weight">Weight (kg)</label>
+        <input type="number" id="userWeight" placeholder="70" min="30" max="200" value="70">
+      </div>
+      
+      <div class="input-group">
+        <label id="lbl-goal">Your Goal</label>
+        <select id="goalSelect" onchange="updateDynamics()">
+          <option value="lose">Lose Weight 📉</option>
+          <option value="gain">Gain Weight 📈</option>
+          <option value="maintain">Maintain Weight ➡️</option>
+        </select>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label" id="lbl-daily-cal">Daily Calories</div>
+          <div class="stat-value" id="calorieGoal">2000</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" id="lbl-workouts-week">Weekly Goals</div>
+          <div class="stat-value" id="weeklyWorkouts">5</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="updateProfile()" id="btn-save">💾 Save Profile</button>
+    </div>
+
+    <!-- WORKOUTS PAGE -->
+    <div id="workouts" class="page">
+      <div class="section-title" id="sec-home-workout">🏋️ Home Workouts (No Equipment)</div>
+      <div id="workoutsList"></div>
+    </div>
+
+    <!-- MEALS PAGE -->
+    <div id="meals" class="page">
+      <div class="section-title" id="sec-meal-plan">🥗 7-Day Meal Plan</div>
+      <div class="input-group">
+        <label id="lbl-meal-time">Set Meal Reminder Time</label>
+        <input type="time" id="mealTime" value="12:00">
+      </div>
+      <button class="btn" onclick="setMealAlarm()" id="btn-set-alarm">🔔 Set Meal Alarm</button>
+      <div id="alarmStatus"></div>
+      <div style="margin-top: 1.5rem;">
+        <div class="section-title" id="sec-meals">Meal Plan</div>
+        <div id="mealsList"></div>
+      </div>
+    </div>
+
+    <!-- AI CHAT PAGE -->
+    <div id="chat" class="page">
+      <div class="section-title">🤖 AI Fitness Coach</div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message ai-message">👋 Hi! I'm your AI fitness coach. Ask me anything about workouts, nutrition, motivation, or health! I'm here to support your journey! 💪</div>
+      </div>
+      <div class="chat-input-group">
+        <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKeyPress(event)">
+        <button class="btn" onclick="sendMessage()" id="btn-send" style="width: auto; margin: 0; padding: 0.75rem 1.2rem;">Send</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchPage('home')">
+      <div class="nav-icon">🏠</div>
+      <div id="nav-home">Home</div>
+    </button>
+    <button class="nav-btn" onclick="switchPage('workouts')">
+      <div class="nav-icon">💪</div>
+      <div id="nav-workouts">Workouts</div>
+    </button>
+    <button class="nav-btn" onclick="switchPage('meals')">
+      <div class="nav-icon">🥗</div>
+      <div id="nav-meals">Meals</div>
+    </button>
+    <button class="nav-btn" onclick="switchPage('chat')">
+      <div class="nav-icon">🤖</div>
+      <div id="nav-chat">Coach</div>
+    </button>
+  </div>
+
+  <!-- FLOATING AI MOTIVATIONAL BALL -->
+  <div class="ai-ball" onclick="showMotivation()">💡</div>
+
+</div>
+
+<script>
+const translations = {
+  en: {
+    "lbl-weight": "Weight (kg)",
+    "lbl-goal": "Your Goal",
+    "lbl-daily-cal": "Daily Calories",
+    "lbl-workouts-week": "Weekly Goals",
+    "btn-save": "💾 Save Profile",
+    "sec-home-workout": "🏋️ Home Workouts (No Equipment)",
+    "sec-meal-plan": "🥗 7-Day Meal Plan",
+    "sec-meals": "Meal Plan",
+    "lbl-meal-time": "Set Meal Reminder Time",
+    "btn-set-alarm": "🔔 Set Meal Alarm",
+    "nav-home": "Home",
+    "nav-workouts": "Workouts",
+    "nav-meals": "Meals",
+    "nav-chat": "Coach"
+  },
+  hi: {
+    "lbl-weight": "वजन (किग्रा)",
+    "lbl-goal": "आपका लक्ष्य",
+    "lbl-daily-cal": "दैनिक कैलोरी",
+    "lbl-workouts-week": "साप्ताहिक लक्ष्य",
+    "btn-save": "💾 प्रोफाइल सहेजें",
+    "sec-home-workout": "🏋️ घर पर व्यायाम (कोई उपकरण नहीं)",
+    "sec-meal-plan": "🥗 7 दिन की भोजन योजना",
+    "sec-meals": "भोजन योजना",
+    "lbl-meal-time": "भोजन अनुस्मारक समय सेट करें",
+    "btn-set-alarm": "🔔 भोजन अलर्ट सेट करें",
+    "nav-home": "होम",
+    "nav-workouts": "व्यायाम",
+    "nav-meals": "भोजन",
+    "nav-chat": "कोच"
+  },
+  es: {
+    "lbl-weight": "Peso (kg)",
+    "lbl-goal": "Tu Objetivo",
+    "lbl-daily-cal": "Calorías Diarias",
+    "lbl-workouts-week": "Objetivos Semanales",
+    "btn-save": "💾 Guardar Perfil",
+    "sec-home-workout": "🏋️ Entrenamientos en Casa (Sin Equipo)",
+    "sec-meal-plan": "🥗 Plan de Comidas 7 Días",
+    "sec-meals": "Plan de Comidas",
+    "lbl-meal-time": "Establecer Hora de Recordatorio de Comida",
+    "btn-set-alarm": "🔔 Establecer Alarma de Comida",
+    "nav-home": "Inicio",
+    "nav-workouts": "Entrenamientos",
+    "nav-meals": "Comidas",
+    "nav-chat": "Entrenador"
+  }
+};
+
+// Motivational messages in different languages
+const motivations = {
+  en: [
+    "You can do this! 💪",
+    "Keep pushing! You're amazing! 🚀",
+    "Believe in yourself! 🌟",
+    "One step at a time! 👟",
+    "You're stronger than yesterday! 💪",
+    "Never give up! 🔥"
+  ],
+  hi: [
+    "तुम ये कर सकते हो! 💪",
+    "बस जारी रखो! 🚀",
+    "तुम बदल सकते हो! 🌟",
+    "एक कदम एक बार! 👟",
+    "भाई तू चेंज हो सकता है! 💪",
+    "हार मत मानो! 🔥",
+    "तू कर सकता है बादशाह! 👑",
+    "बस 30 दिन और! 💯"
+  ],
+  es: [
+    "¡Tú puedes! 💪",
+    "¡Sigue adelante! 🚀",
+    "¡Cree en ti! 🌟",
+    "¡Un paso a la vez! 👟",
+    "¡Eres más fuerte! 💪",
+    "¡Nunca rendirse! 🔥"
+  ]
+};
+
+// 6 Home exercises
+const homeExercises = [
+  { name: "Push-ups", icon: "💪", detail: "10-20 reps | Chest, shoulders, arms | 50-100 cal", time: 5 },
+  { name: "Squats", icon: "🦵", detail: "20-30 reps | Legs, glutes, core | 60-120 cal", time: 5 },
+  { name: "Plank", icon: "📍", detail: "Hold 30-60 secs | Core strength | 40-80 cal", time: 3 },
+  { name: "Burpees", icon: "⚡", detail: "10-15 reps | Full body HIIT | 100-150 cal", time: 5 },
+  { name: "Jump Rope", icon: "🎯", detail: "2-3 mins jumping | Cardio, legs | 80-150 cal", time: 5 },
+  { name: "Lunges", icon: "🚶", detail: "15 each leg | Legs, glutes | 70-120 cal", time: 5 }
+];
+
+// 7-Day affordable meal plans
+const mealPlans = {
+  lose: {
+    Monday: "🥚 Eggs (3) + Toast | 🍗 Chicken rice | 🥗 Salad | Yogurt",
+    Tuesday: "🥛 Milk + Oats | 🐟 Fish + Brown rice | 🥦 Broccoli soup | Apple",
+    Wednesday: "🥜 Peanut butter + Bread | 🍝 Pasta + Tomato sauce | Beans + Rice | Banana",
+    Thursday: "🥣 Cereal + Milk | 🍖 Chicken curry (light) | 🌽 Corn + Dal | Orange",
+    Friday: "🧈 Butter + Bread | 🐔 Boiled chicken | 🥒 Pickled vegetables | Lemon water",
+    Saturday: "🥐 Simple bread | 🥩 Lean meat + Vegetables | Lentil soup | Watermelon",
+    Sunday: "🍞 Toast + Jam | 🍲 Vegetable stew | Brown rice | Papaya"
+  },
+  gain: {
+    Monday: "🥑 Avocado + Bread + Peanut butter | 🍗 Chicken with rice + Oil | 🧈 Banana + Milk | Almonds",
+    Tuesday: "🥔 Potatoes + Butter | 🐟 Fish with Rice | 🍌 Banana + Peanut butter | 🥛 Full milk",
+    Wednesday: "🌾 Whole wheat + Ghee | 🍖 Mutton + Rice | 🥜 Groundnuts | 🍫 Chocolate milk",
+    Thursday: "🍞 Bread + Cheese | 🐔 Chicken curry | 🍝 Pasta + Cream | 🥛 Lassi",
+    Friday: "🥣 Oats + Milk + Honey | 🥩 Beef + Rice | 🌽 Corn + Ghee | Coconut milk",
+    Saturday: "🥐 Pastry + Butter | 🍲 Curry + Bread | 🍌 Banana chips | 🥛 Full cream milk",
+    Sunday: "🍞 Sweet bread | 🍗 Chicken biryani | 🥜 Peanuts | 🍫 Milkshake"
+  },
+  maintain: {
+    Monday: "🥚 2 Eggs + Toast | 🍗 Chicken + Rice | 🥗 Mixed salad | 🍎 Apple",
+    Tuesday: "🥛 Milk + Corn flakes | 🐟 Fish + Brown rice | 🥦 Steamed broccoli | Banana",
+    Wednesday: "🥜 Peanut butter + Bread | 🍝 Pasta + Vegetables | 🫘 Beans | Orange",
+    Thursday: "🧈 Butter + Cereal | 🐔 Grilled chicken | 🌽 Corn + Dal | Mango",
+    Friday: "🥐 Simple bread | 🥩 Meat with veggies | 🍲 Lentil soup | Lemon water",
+    Saturday: "🍞 Wheat bread | 🍖 Chicken curry (balanced) | Rice + Vegetables | Papaya",
+    Sunday: "🥣 Oats + Milk | 🍗 Roasted chicken | 🍝 Brown rice pasta | Watermelon"
+  }
+};
+
+let currentLanguage = "en";
+let userWeight = 70;
+let userGoal = "lose";
+let currentTimer = null;
+let timerSeconds = 0;
+
+function changeLanguage(lang) {
+  currentLanguage = lang;
+  updateUI();
+}
+
+function updateUI() {
+  Object.keys(translations[currentLanguage]).forEach(key => {
+    const elem = document.getElementById(key);
+    if (elem) elem.textContent = translations[currentLanguage][key];
+  });
+  loadMeals();
+  loadWorkouts();
+}
+
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  event.target.closest('.nav-btn').classList.add('active');
+  
+  if (page === 'chat') {
+    setTimeout(() => document.getElementById('chatInput').focus(), 100);
+  }
+}
+
+function updateDynamics() {
+  userGoal = document.getElementById('goalSelect').value;
+  updateProfile();
+}
+
+function updateProfile() {
+  userWeight = parseInt(document.getElementById('userWeight').value) || 70;
+  userGoal = document.getElementById('goalSelect').value;
+  
+  const baseCalories = userWeight * 25;
+  const calorieAdjustment = userGoal === 'lose' ? -500 : userGoal === 'gain' ? 500 : 0;
+  document.getElementById('calorieGoal').textContent = Math.round(baseCalories + calorieAdjustment);
+  
+  const workoutsPerWeek = userWeight < 70 ? 3 : userWeight > 85 ? 6 : 5;
+  document.getElementById('weeklyWorkouts').textContent = workoutsPerWeek;
+  
+  loadWorkouts();
+  loadMeals();
+  alert("✅ Profile updated!");
+}
+
+function loadWorkouts() {
+  const html = homeExercises.map((ex, idx) => 
+    `<div class="exercise-card">
+      <div class="exercise-name">${ex.icon} ${ex.name}</div>
+      <div class="exercise-detail">${ex.detail}</div>
+      <button class="btn" onclick="startTimer(${idx}, '${ex.name}', ${ex.time})" style="margin-top: 0.75rem;">⏱️ Start Exercise</button>
+      <div class="timer-display" id="timer-${idx}" style="display:none;">00:00</div>
+      <div class="timer-buttons" id="timer-btns-${idx}" style="display:none;">
+        <button class="timer-btn" id="pause-btn-${idx}" onclick="pauseTimer(${idx})">Pause</button>
+        <button class="timer-btn" onclick="stopTimer(${idx})">Stop</button>
+      </div>
+    </div>`
+  ).join('');
+  document.getElementById('workoutsList').innerHTML = html;
+}
+
+function startTimer(idx, name, duration) {
+  if (currentTimer) stopTimer(currentTimer.idx);
+  
+  timerSeconds = duration * 60;
+  currentTimer = { idx, name };
+  
+  document.getElementById(`timer-${idx}`).style.display = 'block';
+  document.getElementById(`timer-btns-${idx}`).style.display = 'flex';
+  
+  const interval = setInterval(() => {
+    if (timerSeconds <= 0) {
+      clearInterval(interval);
+      alert(`🎉 Great! You completed ${name}!`);
+      stopTimer(idx);
+      return;
+    }
+    
+    timerSeconds--;
+    const mins = Math.floor(timerSeconds / 60);
+    const secs = timerSeconds % 60;
+    document.getElementById(`timer-${idx}`).textContent = 
+      `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }, 1000);
+  
+  currentTimer.interval = interval;
+}
+
+function pauseTimer(idx) {
+  if (currentTimer && currentTimer.interval) {
+    clearInterval(currentTimer.interval);
+    document.getElementById(`pause-btn-${idx}`).textContent = 'Resume';
+    document.getElementById(`pause-btn-${idx}`).onclick = () => resumeTimer(idx);
+  }
+}
+
+function resumeTimer(idx) {
+  if (currentTimer) {
+    const interval = setInterval(() => {
+      if (timerSeconds <= 0) {
+        clearInterval(interval);
+        alert(`🎉 Great! You completed the exercise!`);
+        stopTimer(idx);
+        return;
+      }
+      
+      timerSeconds--;
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById(`timer-${idx}`).textContent = 
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }, 1000);
+    
+    currentTimer.interval = interval;
+    document.getElementById(`pause-btn-${idx}`).textContent = 'Pause';
+    document.getElementById(`pause-btn-${idx}`).onclick = () => pauseTimer(idx);
+  }
+}
+
+function stopTimer(idx) {
+  if (currentTimer && currentTimer.interval) {
+    clearInterval(currentTimer.interval);
+  }
+  document.getElementById(`timer-${idx}`).style.display = 'none';
+  document.getElementById(`timer-btns-${idx}`).style.display = 'none';
+  currentTimer = null;
+}
+
+function loadMeals() {
+  const plan = mealPlans[userGoal];
+  const days = Object.keys(plan);
+  
+  const html = days.map(day => 
+    `<div class="day-plan">
+      <div class="day-title">${day}</div>
+      <div class="meal-list">${plan[day]}</div>
+    </div>`
+  ).join('');
+  
+  document.getElementById('mealsList').innerHTML = html;
+}
+
+function setMealAlarm() {
+  const time = document.getElementById('mealTime').value;
+  if (!time) {
+    alert('Please select a time!');
+    return;
+  }
+  
+  document.getElementById('alarmStatus').innerHTML = 
+    `<div class="alarm-set">✅ Meal alarm set for ${time}! 🔔</div>`;
+  
+  // Check alarm every minute
+  setInterval(() => {
+    const now = new Date();
+    const currentTime = String(now.getHours()).padStart(2, '0') + ':' + 
+                       String(now.getMinutes()).padStart(2, '0');
+    
+    if (currentTime === time) {
+      alert('🔔 Time to eat! Follow your meal plan! 🥗');
+    }
+  }, 60000);
+}
+
+function showMotivation() {
+  const msgs = motivations[currentLanguage];
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  
+  const popup = document.createElement('div');
+  popup.className = 'motivation-popup';
+  popup.textContent = msg;
+  document.body.appendChild(popup);
+  
+  setTimeout(() => popup.remove(), 3000);
+}
+
+function handleChatKeyPress(e) {
+  if (e.key === 'Enter') sendMessage();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const message = input.value.trim();
+  if (!message) return;
+  
+  const messagesDiv = document.getElementById('chatMessages');
+  
+  messagesDiv.innerHTML += `<div class="message user-message">${message}</div>`;
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  
+  input.value = '';
+  input.focus();
+  
+  messagesDiv.innerHTML += `<div class="message ai-message">Thinking<span class="loading"></span><span class="loading"></span><span class="loading"></span></div>`;
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 500,
+        messages: [{
+          role: "user",
+          content: `You are FitSmart Pro, an expert, motivating, and detailed AI fitness coach. The user weighs ${userWeight}kg and wants to ${userGoal} weight.
+
+IMPORTANT - Be DETAILED, PERSONALIZED, and HIGHLY MOTIVATIONAL:
+- Give specific, actionable advice
+- Personalize to their weight and goal
+- Include strong motivation and encouragement
+- Use emojis to make it engaging
+- Keep response to 3-4 sentences maximum
+
+User's question: "${message}"`
+        }]
+      })
+    });
+    
+    const data = await response.json();
+    const aiReply = data.content[0]?.text || "You're doing amazing! Keep pushing! 💪 What else can I help with?";
+    
+    const lastMsg = messagesDiv.querySelector('.ai-message:last-of-type');
+    if (lastMsg) lastMsg.remove();
+    
+    messagesDiv.innerHTML += `<div class="message ai-message">${aiReply}</div>`;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  } catch (err) {
+    const lastMsg = messagesDiv.querySelector('.ai-message:last-of-type');
+    if (lastMsg) lastMsg.remove();
+    messagesDiv.innerHTML += `<div class="message ai-message">You've got this! Keep pushing towards your goals! 💪 What else do you want to know?</div>`;
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+}
+
+loadWorkouts();
+loadMeals();
+</script>
+
+</body>
+</html>
